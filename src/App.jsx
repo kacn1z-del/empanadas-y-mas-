@@ -24,7 +24,7 @@ import StaffPanel from './components/StaffPanel'
 import CocinaView from './components/CocinaView'
 import BebidasView from './components/BebidasView'
 import InstallPrompt from './components/InstallPrompt'
-import { NOMBRE_CORTO } from './negocio'
+import { NOMBRE_CORTO, ROLES } from './negocio'
 import './App.css'
 
 const NOMBRE_APP = `${NOMBRE_CORTO} Admin`
@@ -75,13 +75,17 @@ export default function App() {
     return <div className="login-screen"><p style={{ color: '#fbf4ea' }}>Cargando…</p></div>
   }
 
-  if (user && !role) {
+  // Un rol mal escrito ("Admin", "admin " con espacio) no tiene permisos en las
+  // reglas: se avisa acá en vez de abrir un panel vacío.
+  if (user && !Object.hasOwn(ROLES, role ?? '')) {
     return (
       <div className="login-screen">
         <div className="login-screen__card">
           <h1 className="login-screen__title">Cuenta sin permiso</h1>
           <p className="login-screen__subtitle">
-            Esta cuenta existe, pero todavía no tiene un rol asignado. Pedile a un administrador que lo revise.
+            {role
+              ? `El rol de esta cuenta está guardado como "${role}" y no es válido. Tiene que ser: ${Object.keys(ROLES).join(', ')}, en minúscula y sin espacios.`
+              : 'Esta cuenta existe, pero todavía no tiene un rol asignado. Pedile a un administrador que lo revise.'}
           </p>
           <button className="btn-primary" onClick={logout}>Salir</button>
         </div>
