@@ -85,9 +85,7 @@ export default function App() {
           <p className="login-screen__subtitle">
             {role
               ? `El rol de esta cuenta está guardado como "${role}" y no es válido. Tiene que ser: ${Object.keys(ROLES).join(', ')}, en minúscula y sin espacios.`
-              : errorPerfil
-                ? `No se pudo leer el rol de esta cuenta: ${errorPerfil}`
-                : `La cuenta ${user.email} existe, pero no tiene ficha en Equipo. Un administrador tiene que crearla ahí con el mismo usuario.`}
+              : `La cuenta ${user.email} existe, pero no tiene ficha en Equipo. Un administrador tiene que crearla ahí con el mismo usuario.`}
           </p>
           <button className="btn-primary" onClick={logout}>Salir</button>
         </div>
@@ -99,7 +97,7 @@ export default function App() {
     return (
       <>
         <InstallPrompt appName={NOMBRE_APP} />
-        <LoginScreen />
+        <LoginScreen aviso={errorPerfil} />
       </>
     )
   }

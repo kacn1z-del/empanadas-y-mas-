@@ -507,6 +507,7 @@ async function deleteOrder() {
 async function entrar(usuario, password) {
   setStateQuiet({ entrando: true, loginError: null });
   const btn = document.getElementById('mesero-go'); btn.disabled = true; btn.textContent = 'Entrando…';
+  document.getElementById('login-error').textContent = '';
   try {
     await entrarConUsuario(usuario, password);
     setStateQuiet({ entrando: false });
@@ -544,7 +545,13 @@ function iniciarSesiones() {
       if (yaEstaba && state.mesero === perfil.nombre) return;
       setState({ uid: user.uid, mesero: perfil.nombre, loginError: null, screen: yaEstaba ? state.screen : 'tables' });
       if (!yaEstaba) suscribirDatos();
-    }, (err) => { console.error(err); salir('No se pudo leer tu perfil. Revisá la conexión.'); });
+    }, (err) => {
+      // Se cierra la sesión: Firebase no avisa si vuelve a entrar la misma
+      // cuenta, y el botón se quedaría en "Entrando…".
+      console.error(err);
+      salir('No se pudo leer tu cuenta. Entrá de nuevo.');
+      signOut(auth);
+    });
   });
 }
 

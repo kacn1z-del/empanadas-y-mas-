@@ -50,9 +50,11 @@ export function useAuth() {
         setLoading(false)
       },
       (err) => {
-        setErrorPerfil(err.message)
+        // Se cierra la sesión para poder entrar de nuevo con la misma cuenta.
+        console.error('No se pudo leer el perfil:', err)
+        setErrorPerfil('No se pudo leer tu cuenta. Entrá de nuevo.')
         setRole(null)
-        setLoading(false)
+        signOut(auth)
       }
     )
     return () => unsubStaff()

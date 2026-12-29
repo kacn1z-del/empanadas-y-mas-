@@ -5,10 +5,10 @@ import { LOCAL, NOMBRE } from '../negocio'
 import { entrarConUsuario } from '../lib/entrar'
 import { mensajeDeLogin } from '../lib/mensajeDeLogin'
 
-export default function LoginScreen() {
+export default function LoginScreen({ aviso }) {
   const [usuario, setUsuario] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState(null)
+  const [error, setError] = useState(aviso)
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e) => {
