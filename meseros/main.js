@@ -6,7 +6,7 @@ import { auth, configurado, db, writeAndContinue } from '../src/firebase'
 import { actualizarPedido } from '../src/lib/actualizarPedido'
 import { mensajeDeLogin } from '../src/lib/mensajeDeLogin'
 import { esCategoriaBebida, normalizarTexto as normalizeText } from '../src/lib/categoriasBebida'
-import { NOMBRE, NOMBRE_CORTO, PLANO, colorDeMesa, correoDeStaff, nombreDeMesa, tipoDeMesa } from '../src/negocio'
+import { LOCAL, NOMBRE, NOMBRE_CORTO, PLANO, colorDeMesa, correoDeStaff, nombreDeMesa, tipoDeMesa } from '../src/negocio'
 
 const ROLES_QUE_ATIENDEN = ['mesero', 'invitado', 'admin']
 
@@ -258,7 +258,7 @@ function fechaHoraComanda() {
 function printReceipt() {
   if (state.draftItems.length === 0) return;
   const itemsHtml = state.draftItems.map((i) => `<div class="row"><span>${i.qty} × ${esc(i.nombre)}</span><span>${fmt(i.precio * i.qty)}</span></div>`).join('');
-  const html = `<!doctype html><html lang="es"><head><meta charset="UTF-8"/><title>Recibo — ${NOMBRE}</title><style>@page{size:58mm auto;margin:0;}*{box-sizing:border-box;}body{font-family:-apple-system,Arial,sans-serif;color:#000;padding:3mm 2mm;width:54mm;margin:0 auto;}.center{text-align:center;}h1{font-size:13px;margin:2px 0;}.sub{font-size:9px;margin-bottom:8px;}.meta{font-size:9px;margin:2px 0;}.items{margin:8px 0;padding:6px 0;border-top:1px dashed #000;border-bottom:1px dashed #000;}.row{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;gap:4px;}.total{display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:3px;}.payment{font-size:9px;text-align:center;margin-top:3px;}</style></head><body><div class="center"><h1>${NOMBRE}</h1></div><p class="meta center">${nombreDeMesa(state.activeMesa)} · Mesero: ${esc(state.mesero)}</p><p class="meta center">${fechaHoraComanda()}</p><div class="items">${itemsHtml}</div><div class="total"><span>Total</span><span>${fmt(draftTotal())}</span></div><p class="payment">${state.paying ? 'Pago: ' + (state.cobroMode === 'dividir' ? 'Dividido' : state.paymentMethod) : ''}</p><script>window.onload = () => { window.print(); };<\/script></body></html>`;
+  const html = `<!doctype html><html lang="es"><head><meta charset="UTF-8"/><title>Recibo — ${NOMBRE}</title><style>@page{size:58mm auto;margin:0;}*{box-sizing:border-box;}body{font-family:-apple-system,Arial,sans-serif;color:#000;padding:3mm 2mm;width:54mm;margin:0 auto;}.center{text-align:center;}h1{font-size:13px;margin:2px 0;}.sub{font-size:9px;margin-bottom:8px;}.meta{font-size:9px;margin:2px 0;}.items{margin:8px 0;padding:6px 0;border-top:1px dashed #000;border-bottom:1px dashed #000;}.row{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;gap:4px;}.total{display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:3px;}.payment{font-size:9px;text-align:center;margin-top:3px;}</style></head><body><div class="center"><p class="meta"><strong>${LOCAL}</strong></p><h1>${NOMBRE}</h1></div><p class="meta center">${nombreDeMesa(state.activeMesa)} · Mesero: ${esc(state.mesero)}</p><p class="meta center">${fechaHoraComanda()}</p><div class="items">${itemsHtml}</div><div class="total"><span>Total</span><span>${fmt(draftTotal())}</span></div><p class="payment">${state.paying ? 'Pago: ' + (state.cobroMode === 'dividir' ? 'Dividido' : state.paymentMethod) : ''}</p><script>window.onload = () => { window.print(); };<\/script></body></html>`;
   const printWindow = window.open('', '_blank');
   if (!printWindow) return;
   printWindow.document.open();
@@ -560,7 +560,7 @@ function render() {
 }
 
 function renderLogin() {
-  root.innerHTML = `<form class="login" id="login-form"><img class="login__img" src="/logo.png" alt="" /><div class="login__logo">${NOMBRE}</div><div class="login__sub">Toma de pedidos — Meseros</div><input id="mesero-user" placeholder="Usuario" aria-label="Usuario" autocomplete="username" autocapitalize="none" autocorrect="off" /><input id="mesero-pass" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password" /><p class="login__error" id="login-error" role="alert">${esc(state.loginError)}</p><button id="mesero-go">Empezar turno</button></form>`;
+  root.innerHTML = `<form class="login" id="login-form"><img class="login__img" src="/logo.png" alt="" /><div class="login__local">${LOCAL}</div><div class="login__logo">${NOMBRE}</div><div class="login__sub">Toma de pedidos — Meseros</div><input id="mesero-user" placeholder="Usuario" aria-label="Usuario" autocomplete="username" autocapitalize="none" autocorrect="off" /><input id="mesero-pass" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password" /><p class="login__error" id="login-error" role="alert">${esc(state.loginError)}</p><button id="mesero-go">Empezar turno</button></form>`;
   document.getElementById('login-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const usuario = document.getElementById('mesero-user').value.trim(); const pass = document.getElementById('mesero-pass').value;
@@ -659,4 +659,4 @@ function initGlobalListeners() {
 initGlobalListeners();
 updateOnlineBanner();
 if (configurado) iniciarSesiones();
-else root.innerHTML = `<div class="login"><img class="login__img" src="/logo.png" alt="" /><div class="login__logo">${NOMBRE}</div><div class="login__sub">Falta conectar la base de datos. Los pasos están en el archivo README.md del proyecto.</div></div>`;
+else root.innerHTML = `<div class="login"><img class="login__img" src="/logo.png" alt="" /><div class="login__local">${LOCAL}</div><div class="login__logo">${NOMBRE}</div><div class="login__sub">Falta conectar la base de datos. Los pasos están en el archivo README.md del proyecto.</div></div>`;

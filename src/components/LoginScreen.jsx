@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { browserSessionPersistence, setPersistence, signInWithEmailAndPassword } from 'firebase/auth'
 import { auth } from '../firebase'
-import { NOMBRE, correoDeStaff } from '../negocio'
+import { LOCAL, NOMBRE, correoDeStaff } from '../negocio'
 import { mensajeDeLogin } from '../lib/mensajeDeLogin'
 
 export default function LoginScreen() {
@@ -31,6 +31,7 @@ export default function LoginScreen() {
     <div className="login-screen">
       <div className="login-screen__card">
         <img className="login-screen__logo" src="/logo.png" alt="" />
+        <p className="login-screen__local">{LOCAL}</p>
         <h1 className="login-screen__title">{NOMBRE}</h1>
         <p className="login-screen__subtitle">Panel de administración</p>
         <form onSubmit={handleSubmit} className="login-screen__form">

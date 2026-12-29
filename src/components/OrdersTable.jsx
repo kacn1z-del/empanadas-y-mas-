@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db, writeAndContinue } from '../firebase'
-import { NOMBRE } from '../negocio'
+import { LOCAL, NOMBRE } from '../negocio'
 import { asegurarNumeroPedido, formatNumeroPedido } from '../lib/pedidoNumero'
 
 const STATUS_LABELS = {
@@ -131,7 +131,7 @@ function whatsappLink(order) {
   const phone = normalizeCrPhone(order.clientPhone)
   if (!phone) return null
   const message = encodeURIComponent(
-    `Hola ${order.clientName || ''}, tu pedido #${order.id.slice(0, 6)} en ${NOMBRE} está: ${
+    `Hola ${order.clientName || ''}, tu pedido #${order.id.slice(0, 6)} en ${LOCAL} - ${NOMBRE} está: ${
       statusInfo(order.status).label
     }.`
   )
@@ -246,6 +246,7 @@ async function printReceipt(order) {
 <body>
   <div class="center">
     <img class="logo" src="/logo-recibo.png" alt="" />
+    <p class="meta"><strong>${LOCAL}</strong></p>
     <h1>${NOMBRE}</h1>
   </div>
   <p class="meta center">${formatNumeroPedido(numeroPedido)} · ${formatFechaHora(order.createdAt)}</p>

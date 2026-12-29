@@ -2182,3 +2182,12 @@
 .login-screen__subtitle {
   text-align: center;
 }
+.login-screen__local {
+  text-align: center;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red-500);
+}

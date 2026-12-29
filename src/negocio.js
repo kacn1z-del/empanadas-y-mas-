@@ -1,6 +1,7 @@
 // Datos propios del negocio. Todo lo que cambia de un local a otro vive acá:
 // el panel admin, la cocina, los meseros y las funciones de /api leen este archivo.
-export const NOMBRE = 'Empanadas y Más'
+export const NOMBRE = 'Empanadas y algo más'
+export const LOCAL = 'Donde Armando' // va encima del nombre, como en el logo
 export const NOMBRE_CORTO = 'Empanadas'
 
 // Dominio interno para las cuentas del equipo. No recibe correos: solo sirve

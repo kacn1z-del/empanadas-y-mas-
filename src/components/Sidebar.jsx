@@ -1,4 +1,4 @@
-import { NOMBRE } from '../negocio'
+import { LOCAL, NOMBRE } from '../negocio'
 
 const NAV_ITEMS = [
   { id: 'resumen', label: 'Resumen', icon: '◧' },
@@ -23,7 +23,7 @@ export default function Sidebar({ active, onNavigate, isAdmin, nombre, onLogout 
         <img className="sidebar__mark" src="/logo.png" alt="" />
         <div>
           <p className="sidebar__title">{NOMBRE}</p>
-          <p className="sidebar__subtitle">Panel Admin</p>
+          <p className="sidebar__subtitle">{LOCAL}</p>
         </div>
       </div>
 
