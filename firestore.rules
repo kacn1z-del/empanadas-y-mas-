@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function perfil() { return /databases/$(database)/documents/staff/$(request.auth.uid); }
+    function esStaff() { return request.auth != null && exists(perfil()); }
+    function rol() { return get(perfil()).data.rol; }
+    function esAdmin() { return esStaff() && rol() == 'admin'; }
+    function atiende() { return esStaff() && rol() in ['admin', 'invitado', 'mesero']; }
+    function soloCambia(campos) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+    }
+
+    match /staff/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || esAdmin());
+      allow write: if esAdmin();
+    }
+    match /orders/{id} {
+      allow read: if esStaff();
+      allow create: if atiende();
+      // Cocina y bebidas solo pueden mover el avance del pedido, no los montos.
+      allow update: if atiende()
+        || (esStaff() && soloCambia(['rondas', 'status', 'numeroPedido', 'comidaLista', 'bebidaLista']));
+      // El mesero solo puede eliminar mesas que siguen abiertas.
+      allow delete: if esAdmin() || (esStaff() && rol() == 'mesero' && resource.data.mesaAbierta == true);
+    }
+    match /inventario/{id} {
+      allow read: if esStaff();
+      allow write: if esAdmin();
+      allow update: if atiende() && soloCambia(['cantidad']);
+    }
+    match /contadores/{id} { allow read, write: if esStaff(); }
+    match /cierresCaja/{id} {
+      allow read: if esStaff() && rol() in ['admin', 'invitado'];
+      allow create: if esStaff() && rol() in ['admin', 'invitado'];
+      allow update, delete: if esAdmin();
+    }
+    match /{coleccion}/{id} {
+      allow read: if esStaff() && coleccion in ['Menu', 'Config', 'restaurants', 'users'];
+      allow write: if esAdmin() && coleccion in ['Menu', 'Config', 'restaurants', 'users'];
+    }
+  }
+}

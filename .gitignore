@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.*
+*.p12
+*service-account*.json
+*-debug.log
+.vercel/
