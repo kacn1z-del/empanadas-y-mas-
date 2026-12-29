@@ -527,7 +527,9 @@ function iniciarSesiones() {
     if (unsubPerfil) { unsubPerfil(); unsubPerfil = null; }
     if (!user) return salir(null);
     // Se sigue escuchando el perfil: si el admin le quita el rol, sale solo.
-    unsubPerfil = onSnapshot(doc(db, 'staff', user.uid), (snap) => {
+    unsubPerfil = onSnapshot(doc(db, 'staff', user.uid), { includeMetadataChanges: true }, (snap) => {
+      // "No existe" desde la copia local no es una respuesta: se espera al servidor.
+      if (!snap.exists() && snap.metadata.fromCache) return;
       const perfil = snap.data();
       // Cocina y bebidas tienen su pantalla en la página principal.
       if (['cocina', 'bebidas'].includes(perfil?.rol)) { window.location.replace('/'); return; }
@@ -537,6 +539,9 @@ function iniciarSesiones() {
         return;
       }
       const yaEstaba = state.uid === user.uid;
+      // Un cambio de señal también avisa: sin datos nuevos no se redibuja, para
+      // no borrar una nota a medio escribir.
+      if (yaEstaba && state.mesero === perfil.nombre) return;
       setState({ uid: user.uid, mesero: perfil.nombre, loginError: null, screen: yaEstaba ? state.screen : 'tables' });
       if (!yaEstaba) suscribirDatos();
     }, (err) => { console.error(err); salir('No se pudo leer tu perfil. Revisá la conexión.'); });

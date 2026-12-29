@@ -45,7 +45,7 @@ function useCollectionCount(name, enabled) {
 }
 
 export default function App() {
-  const { user, role, nombre, loading, isAdmin, isCocina, isBebidas, logout } = useAuth()
+  const { user, role, nombre, loading, errorPerfil, isAdmin, isCocina, isBebidas, logout } = useAuth()
   const [section, setSection] = useState('resumen')
   const [firestoreConnected, setFirestoreConnected] = useState(true)
   const [browserOnline, setBrowserOnline] = useState(navigator.onLine)
@@ -85,7 +85,9 @@ export default function App() {
           <p className="login-screen__subtitle">
             {role
               ? `El rol de esta cuenta está guardado como "${role}" y no es válido. Tiene que ser: ${Object.keys(ROLES).join(', ')}, en minúscula y sin espacios.`
-              : 'Esta cuenta existe, pero todavía no tiene un rol asignado. Pedile a un administrador que lo revise.'}
+              : errorPerfil
+                ? `No se pudo leer el rol de esta cuenta: ${errorPerfil}`
+                : `La cuenta ${user.email} existe, pero no tiene ficha en Equipo. Un administrador tiene que crearla ahí con el mismo usuario.`}
           </p>
           <button className="btn-primary" onClick={logout}>Salir</button>
         </div>

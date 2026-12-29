@@ -15,7 +15,17 @@ export default soloAdmin(async ({ req, res, auth, db }) => {
   }
 
   const email = correoDeStaff(usuario)
-  const { uid } = await auth.createUser({ email, password, displayName: nombre })
+  let uid
+  try {
+    ;({ uid } = await auth.createUser({ email, password, displayName: nombre }))
+  } catch (err) {
+    if (err.code !== 'auth/email-already-exists') throw err
+    // La cuenta ya está en Firebase. Si le falta la ficha (se creó desde la
+    // consola, por ejemplo) se completa; si ya la tiene, no se toca.
+    uid = (await auth.getUserByEmail(email)).uid
+    if ((await db.doc(`staff/${uid}`).get()).exists) throw err
+    await auth.updateUser(uid, { password, displayName: nombre })
+  }
   await db.doc(`staff/${uid}`).set({ nombre, email, rol, createdAt: new Date().toISOString() })
   return res.status(200).json({ ok: true, uid, email })
 })

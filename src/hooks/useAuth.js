@@ -19,6 +19,7 @@ export function useAuth() {
   const [role, setRole] = useState(null)
   const [nombre, setNombre] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [errorPerfil, setErrorPerfil] = useState(null)
 
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, (firebaseUser) => {
@@ -38,12 +39,18 @@ export function useAuth() {
     setLoading(true)
     const unsubStaff = onSnapshot(
       doc(db, 'staff', user.uid),
+      { includeMetadataChanges: true },
       (snap) => {
+        // Con mala señal Firestore contesta primero "no existe" desde la copia
+        // local. Eso no es una respuesta: se espera la del servidor.
+        if (!snap.exists() && snap.metadata.fromCache) return
+        setErrorPerfil(null)
         setRole(snap.exists() ? snap.data().rol : null)
         setNombre(snap.exists() ? snap.data().nombre : null)
         setLoading(false)
       },
-      () => {
+      (err) => {
+        setErrorPerfil(err.message)
         setRole(null)
         setLoading(false)
       }
@@ -56,6 +63,7 @@ export function useAuth() {
     role, // 'admin' | 'invitado' | 'cocina' | 'bebidas' | null (null mientras carga o si no tiene perfil de staff)
     nombre,
     loading,
+    errorPerfil,
     isAdmin: role === 'admin',
     isCocina: role === 'cocina',
     isBebidas: role === 'bebidas',
