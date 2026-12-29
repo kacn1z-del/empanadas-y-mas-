@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { connectFirestoreEmulator, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
+import { connectFirestoreEmulator, initializeFirestore, persistentLocalCache, persistentSingleTabManager } from 'firebase/firestore'
 import { getDatabase } from 'firebase/database'
 import { connectAuthEmulator, getAuth } from 'firebase/auth'
 import { DATABASE_ID, firebaseConfig } from './firebase-config'
@@ -20,8 +20,11 @@ if (configurado) {
   // Caché persistente: sin internet se siguen viendo los pedidos y los cambios
   // quedan en cola hasta que vuelva la señal. El long polling automático evita
   // que la conexión en vivo se quede colgada con mala señal.
+  // Una pestaña por conexión: en el modo de varias pestañas, una sola pide los
+  // datos de todas, y si tiene otra cuenta abierta (o ninguna) Firestore rechaza
+  // la lectura. Con dos pestañas, la segunda trabaja sin copia en el dispositivo.
   db = initializeFirestore(app, {
-    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    localCache: persistentLocalCache({ tabManager: persistentSingleTabManager() }),
     experimentalAutoDetectLongPolling: true,
   }, DATABASE_ID)
   auth = getAuth(app)
