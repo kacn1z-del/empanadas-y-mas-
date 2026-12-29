@@ -3,7 +3,9 @@ import { soloAdmin } from '../lib/admin.js'
 import { ROLES, correoDeStaff } from '../src/negocio.js'
 
 export default soloAdmin(async ({ req, res, auth, db }) => {
-  const { usuario, nombre, password, rol } = req.body || {}
+  const { usuario, nombre, rol } = req.body || {}
+  // Sin espacios a los lados: los agrega el teclado del celular sin que se note.
+  const password = String(req.body?.password || '').trim()
   if (!usuario || !nombre || !password || !rol) {
     return res.status(400).json({ error: 'Faltan datos (usuario, nombre, contraseña y rol)' })
   }

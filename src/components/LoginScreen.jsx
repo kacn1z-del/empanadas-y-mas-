@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { browserSessionPersistence, setPersistence, signInWithEmailAndPassword } from 'firebase/auth'
+import { browserSessionPersistence, setPersistence } from 'firebase/auth'
 import { auth } from '../firebase'
-import { LOCAL, NOMBRE, correoDeStaff } from '../negocio'
+import { LOCAL, NOMBRE } from '../negocio'
+import { entrarConUsuario } from '../lib/entrar'
 import { mensajeDeLogin } from '../lib/mensajeDeLogin'
 
 export default function LoginScreen() {
@@ -18,7 +19,7 @@ export default function LoginScreen() {
     try {
       // La sesión del panel se cierra sola al cerrar el navegador.
       await setPersistence(auth, browserSessionPersistence)
-      await signInWithEmailAndPassword(auth, correoDeStaff(usuario), password)
+      await entrarConUsuario(usuario, password)
     } catch (err) {
       console.error('Error de login:', err.code, err.message)
       setError(mensajeDeLogin(err))

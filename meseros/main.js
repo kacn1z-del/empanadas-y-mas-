@@ -1,12 +1,13 @@
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { onAuthStateChanged, signOut } from 'firebase/auth'
 import {
   collection, deleteDoc, doc, increment, onSnapshot, query, serverTimestamp, where, writeBatch,
 } from 'firebase/firestore'
 import { auth, configurado, db, writeAndContinue } from '../src/firebase'
 import { actualizarPedido } from '../src/lib/actualizarPedido'
+import { entrarConUsuario } from '../src/lib/entrar'
 import { mensajeDeLogin } from '../src/lib/mensajeDeLogin'
 import { esCategoriaBebida, normalizarTexto as normalizeText } from '../src/lib/categoriasBebida'
-import { LOCAL, NOMBRE, NOMBRE_CORTO, PLANO, colorDeMesa, correoDeStaff, nombreDeMesa, tipoDeMesa } from '../src/negocio'
+import { LOCAL, NOMBRE, NOMBRE_CORTO, PLANO, colorDeMesa, nombreDeMesa, tipoDeMesa } from '../src/negocio'
 
 const ROLES_QUE_ATIENDEN = ['mesero', 'invitado', 'admin']
 
@@ -507,7 +508,7 @@ async function entrar(usuario, password) {
   setStateQuiet({ entrando: true, loginError: null });
   const btn = document.getElementById('mesero-go'); btn.disabled = true; btn.textContent = 'Entrando…';
   try {
-    await signInWithEmailAndPassword(auth, correoDeStaff(usuario), password);
+    await entrarConUsuario(usuario, password);
     setStateQuiet({ entrando: false });
   } catch (err) {
     setStateQuiet({ entrando: false });
@@ -528,6 +529,8 @@ function iniciarSesiones() {
     // Se sigue escuchando el perfil: si el admin le quita el rol, sale solo.
     unsubPerfil = onSnapshot(doc(db, 'staff', user.uid), (snap) => {
       const perfil = snap.data();
+      // Cocina y bebidas tienen su pantalla en la página principal.
+      if (['cocina', 'bebidas'].includes(perfil?.rol)) { window.location.replace('/'); return; }
       if (!ROLES_QUE_ATIENDEN.includes(perfil?.rol)) {
         salir('Esta cuenta no tiene permiso de mesero. Pedile a un administrador que te cambie el rol.');
         signOut(auth);
