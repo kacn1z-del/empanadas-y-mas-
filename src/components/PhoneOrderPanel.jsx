@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { collection, doc, onSnapshot, query, serverTimestamp, setDoc, where } from 'firebase/firestore'
 import { db, writeAndContinue } from '../firebase'
 
+import { compararPlatos } from '../lib/ordenPlatos'
 import { EXPRESS as EXPRESS_SLOTS, LLEVAR as LLEVAR_SLOTS, NOMBRE } from '../negocio'
 
 const PAYMENT_OPTIONS = [
@@ -45,7 +46,7 @@ export default function PhoneOrderPanel({ onCreated, onCancel }) {
 
   const filteredMenu = useMemo(() => {
     const term = search.trim().toLowerCase()
-    const disponibles = menuItems.filter((m) => m.disponible !== false)
+    const disponibles = menuItems.filter((m) => m.disponible !== false).sort(compararPlatos)
     if (!term) return disponibles
     return disponibles.filter(
       (m) => m.nombre?.toLowerCase().includes(term) || m.categoria?.toLowerCase().includes(term)

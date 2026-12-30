@@ -11,6 +11,7 @@ import OrdersTable from './components/OrdersTable'
 import RestaurantsPanel from './components/RestaurantsPanel'
 import RidersPanel from './components/RidersPanel'
 import UsersPanel from './components/UsersPanel'
+import CargarMenuPanel from './components/CargarMenuPanel'
 import MenuImportPanel from './components/MenuImportPanel'
 import CategoryOrderEditor from './components/CategoryOrderEditor'
 import MenuEditor from './components/MenuEditor'
@@ -245,6 +246,7 @@ export default function App() {
                   Modo solo lectura — pedile a un administrador que haga cambios en el menú.
                 </p>
               )}
+              {isAdmin && <CargarMenuPanel />}
               {isAdmin && <MenuImportPanel />}
               {isAdmin && <div style={{ height: '20px' }} />}
               {isAdmin && <CategoryOrderEditor />}

@@ -25,7 +25,7 @@ export default function CategoryOrderEditor() {
   const [status, setStatus] = useState('idle') // idle | saving | saved | error
   const [message, setMessage] = useState('')
   const [loadError, setLoadError] = useState(null)
-  const initialized = useRef(false)
+  const ultimoGuardado = useRef(null)
 
   useEffect(() => {
     const unsub = onSnapshot(
@@ -52,14 +52,15 @@ export default function CategoryOrderEditor() {
     return () => unsub()
   }, [])
 
-  // Solo arma el orden inicial una vez, cuando ya cargaron ambas cosas.
+  // Arma el orden cuando ya cargaron ambas cosas y cada vez que cambia el
+  // guardado (por ejemplo, al cargar el menú del local).
   // Si después aparece una categoría nueva en el menú, se agrega al final
   // sin pisar el orden que ya armó el usuario en pantalla.
   useEffect(() => {
     if (!catsLoaded || !savedLoaded) return
-    if (!initialized.current) {
+    if (ultimoGuardado.current !== savedOrder) {
       setOrder(mergeOrder(savedOrder, categoriasActuales))
-      initialized.current = true
+      ultimoGuardado.current = savedOrder
       return
     }
     setOrder((prev) => {

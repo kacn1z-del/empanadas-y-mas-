@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { collection, deleteDoc, doc, onSnapshot, updateDoc, addDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 
+import { compararPlatos } from '../lib/ordenPlatos'
 import { CLOUDINARY } from '../negocio'
 
 const PUEDE_SUBIR_FOTOS = Boolean(CLOUDINARY.cloudName && CLOUDINARY.uploadPreset)
@@ -171,7 +172,7 @@ export default function MenuEditor({ isAdmin = false }) {
       )
     : items
 
-  const sorted = [...filtered].sort((a, b) => (a.categoria || '').localeCompare(b.categoria || ''))
+  const sorted = [...filtered].sort((a, b) => (a.categoria || '').localeCompare(b.categoria || '') || compararPlatos(a, b))
 
   return (
     <div className="menu-editor">

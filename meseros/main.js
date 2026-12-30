@@ -4,6 +4,7 @@ import {
 } from 'firebase/firestore'
 import { auth, configurado, db, writeAndContinue } from '../src/firebase'
 import { actualizarPedido } from '../src/lib/actualizarPedido'
+import { compararPlatos } from '../src/lib/ordenPlatos'
 import { entrarConUsuario } from '../src/lib/entrar'
 import { mensajeDeLogin } from '../src/lib/mensajeDeLogin'
 import { esCategoriaBebida, normalizarTexto as normalizeText } from '../src/lib/categoriasBebida'
@@ -117,6 +118,7 @@ function findOpenOrder(mesa) { return state.openOrders.find((o) => o.mesa === me
 function groupedMenu(items = state.menuItems) {
   const grouped = {};
   items.forEach((it) => { const cat = it.categoria || 'Otros'; grouped[cat] = grouped[cat] || []; grouped[cat].push(it); });
+  Object.values(grouped).forEach((platos) => platos.sort(compararPlatos));
   return grouped;
 }
 function sortCategories(categories, customOrder) {
