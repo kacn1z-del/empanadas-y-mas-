@@ -21,14 +21,16 @@ export const ROLES = {
   bebidas: 'Bebidas',
 }
 
-// Plano del salón. Cada lista interna es un grupo de mesas que se dibuja junto.
-// Para agregar o quitar mesas, solo se cambia esto.
-export const LLEVAR = ['Llevar 1', 'Llevar 2', 'Llevar 3']
-export const EXPRESS = ['Express 1', 'Express 2', 'Express 3']
+// Plano del salón: cuántas mesas y cuántos cupos de llevar y express hay.
+const numerar = (cantidad, prefijo = '') => Array.from({ length: cantidad }, (_, i) => `${prefijo}${i + 1}`)
+
+export const MESAS = numerar(7)
+export const LLEVAR = numerar(15, 'Llevar ')
+export const EXPRESS = numerar(5, 'Express ')
 export const PLANO = [
-  { row: 'top', clusters: [['1', '2', '3', '4', '5']] },
-  { row: 'mid', clusters: [['6', '7', '8', '9', '10']] },
-  { row: 'bottom', clusters: [LLEVAR, EXPRESS] },
+  { row: 'top', clusters: [MESAS] },
+  { row: 'mid', clusters: [LLEVAR] },
+  { row: 'bottom', clusters: [EXPRESS] },
 ]
 
 export function tipoDeMesa(mesa) {
