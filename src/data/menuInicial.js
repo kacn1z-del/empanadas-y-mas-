@@ -93,11 +93,11 @@ const POR_CATEGORIA = {
     ['Kilo de chicharrón', 8000, 'Chicharrón, tortilla y chilera'],
   ],
   Combos: [
-    ['Combo #1 hot dogs', 2000, '2 hot dogs y 1 Big Cola'],
-    ['Combo #2 hot dogs', 2600, '2 hot dogs, 2 Big Cola y papas'],
-    ['Combo #1 hamburguesas', 6000, '2 hamburguesas (res o pollo), papas y gaseosa 1.5 L'],
-    ['Combo #2 hamburguesas', 11000, '4 hamburguesas (res o pollo), papas y gaseosa retornable'],
-    ['Combo hamburguesas y tacos', 15500, '4 hamburguesas (res o pollo), 4 tacos y gaseosa retornable'],
+    ['Combo #1 hot dogs', 2000, '2 hot dogs y 1 Big Cola', '1 Big Cola'],
+    ['Combo #2 hot dogs', 2600, '2 hot dogs, 2 Big Cola y papas', '2 Big Cola'],
+    ['Combo #1 hamburguesas', 6000, '2 hamburguesas (res o pollo), papas y gaseosa 1.5 L', 'Gaseosa 1.5 L'],
+    ['Combo #2 hamburguesas', 11000, '4 hamburguesas (res o pollo), papas y gaseosa retornable', 'Gaseosa retornable'],
+    ['Combo hamburguesas y tacos', 15500, '4 hamburguesas (res o pollo), 4 tacos y gaseosa retornable', 'Gaseosa retornable'],
     ['Surtido de la casa', 14000, 'Salchichón, doraditas, dedos de pescado, chicharrón, tacos, alitas, papas, yuca, salsas, pico de gallo y chilera'],
   ],
   Adicionales: [
@@ -141,7 +141,7 @@ const POR_CATEGORIA = {
 export const CATEGORIAS_INICIALES = Object.keys(POR_CATEGORIA)
 
 export const MENU_INICIAL = Object.entries(POR_CATEGORIA).flatMap(([categoria, platos]) =>
-  platos.map(([nombre, precio, descripcion = null]) => ({
-    nombre, categoria, precio, descripcion, subcategoria: null, imagenUrl: null, disponible: true, receta: [],
+  platos.map(([nombre, precio, descripcion = null, incluyeBebida = null]) => ({
+    nombre, categoria, precio, descripcion, incluyeBebida, subcategoria: null, imagenUrl: null, disponible: true, receta: [],
   }))
 ).map((plato, orden) => ({ ...plato, orden }))

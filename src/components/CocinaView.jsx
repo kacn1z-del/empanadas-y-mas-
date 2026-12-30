@@ -4,6 +4,7 @@ import { db } from '../firebase'
 import { NOMBRE, nombreDeMesa } from '../negocio'
 import { actualizarPedido } from '../lib/actualizarPedido'
 import { asegurarNumeroPedido, formatNumeroPedido } from '../lib/pedidoNumero'
+import { bebidaIncluida } from '../lib/bebidaDeCombo'
 import { esCategoriaBebida, normalizarTexto } from '../lib/categoriasBebida'
 
 // Pantalla dedicada para la cocina (tablet compartida). Solo muestra las
@@ -98,6 +99,8 @@ export default function CocinaView({ nombre, onLogout }) {
   const [error, setError] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const [nombresBebida, setNombresBebida] = useState(new Set())
+  // Platos de cocina que traen bebida (combos): nombre -> bebida.
+  const [combos, setCombos] = useState(new Map())
 
   useEffect(() => {
     // Se arma un set con los nombres (normalizados) de todo lo que esté en
@@ -112,6 +115,14 @@ export default function CocinaView({ nombre, onLogout }) {
         }
       })
       setNombresBebida(bebidas)
+      setCombos(
+        new Map(
+          snap.docs
+            .map((d) => d.data())
+            .filter((item) => !esCategoriaBebida(item.categoria) && bebidaIncluida(item))
+            .map((item) => [normalizarTexto(item.nombre), bebidaIncluida(item)])
+        )
+      )
     })
     return () => unsubMenu()
   }, [])
@@ -186,7 +197,7 @@ export default function CocinaView({ nombre, onLogout }) {
         // tienen su comida y su bebida (si aplican) marcadas.
         const todoListo = rondas.every((r) => {
           const tieneComida = r.items.some((i) => !esBebidaItem(i, nombresBebida))
-          const tieneBebida = r.items.some((i) => esBebidaItem(i, nombresBebida))
+          const tieneBebida = r.items.some((i) => esBebidaItem(i, nombresBebida) || combos.has(normalizarTexto(i.nombre)))
           return (!tieneComida || r.comidaLista) && (!tieneBebida || r.bebidaLista)
         })
         const payload = { rondas }

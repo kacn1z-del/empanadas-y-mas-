@@ -4,6 +4,7 @@ import { db } from '../firebase'
 import { NOMBRE, nombreDeMesa } from '../negocio'
 import { actualizarPedido } from '../lib/actualizarPedido'
 import { asegurarNumeroPedido, formatNumeroPedido } from '../lib/pedidoNumero'
+import { bebidaIncluida } from '../lib/bebidaDeCombo'
 import { esCategoriaBebida, normalizarTexto } from '../lib/categoriasBebida'
 
 // Pantalla hermana de CocinaView, pero para bebidas: solo muestra las
@@ -92,6 +93,8 @@ export default function BebidasView({ nombre, onLogout }) {
   const [error, setError] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const [nombresBebida, setNombresBebida] = useState(new Set())
+  // Platos de cocina que traen bebida (combos): nombre -> bebida.
+  const [combos, setCombos] = useState(new Map())
 
   useEffect(() => {
     const unsubMenu = onSnapshot(collection(db, 'Menu'), (snap) => {
@@ -103,6 +106,14 @@ export default function BebidasView({ nombre, onLogout }) {
         }
       })
       setNombresBebida(bebidas)
+      setCombos(
+        new Map(
+          snap.docs
+            .map((d) => d.data())
+            .filter((item) => !esCategoriaBebida(item.categoria) && bebidaIncluida(item))
+            .map((item) => [normalizarTexto(item.nombre), bebidaIncluida(item)])
+        )
+      )
     })
     return () => unsubMenu()
   }, [])
@@ -139,7 +150,7 @@ export default function BebidasView({ nombre, onLogout }) {
     .filter((o) => o.status === 'pending' || o.status === 'preparing')
     .flatMap((order) =>
       rondasDe(order)
-        .filter((r) => !r.bebidaLista && r.items.some((i) => esBebidaItem(i, nombresBebida)))
+        .filter((r) => !r.bebidaLista && r.items.some((i) => esBebidaItem(i, nombresBebida) || combos.has(normalizarTexto(i.nombre))))
         .map((ronda) => ({ order, ronda, esRondaExtra: rondasDe(order).length > 1 && ronda.id !== rondasDe(order)[0].id }))
     )
     .sort((a, b) => aMillis(a.ronda.creadaEn ?? a.order.createdAt) - aMillis(b.ronda.creadaEn ?? b.order.createdAt))
@@ -170,7 +181,7 @@ export default function BebidasView({ nombre, onLogout }) {
         )
         const todoListo = rondas.every((r) => {
           const tieneComida = r.items.some((i) => !esBebidaItem(i, nombresBebida))
-          const tieneBebida = r.items.some((i) => esBebidaItem(i, nombresBebida))
+          const tieneBebida = r.items.some((i) => esBebidaItem(i, nombresBebida) || combos.has(normalizarTexto(i.nombre)))
           return (!tieneComida || r.comidaLista) && (!tieneBebida || r.bebidaLista)
         })
         const payload = { rondas }
@@ -222,9 +233,13 @@ export default function BebidasView({ nombre, onLogout }) {
               <div className="cocina-card__canal">{canalDe(order)}</div>
               <ul className="cocina-card__items">
                 {ronda.items
-                  .filter((i) => esBebidaItem(i, nombresBebida))
+                  .filter((i) => esBebidaItem(i, nombresBebida) || combos.has(normalizarTexto(i.nombre)))
                   .map((i, idx) => (
-                    <li key={idx}>{`${i.qty}× ${i.nombre}${i.nota ? ` (${i.nota})` : ''}`}</li>
+                    <li key={idx}>
+                      {esBebidaItem(i, nombresBebida)
+                        ? `${i.qty}× ${i.nombre}${i.nota ? ` (${i.nota})` : ''}`
+                        : `${i.qty}× ${combos.get(normalizarTexto(i.nombre))} — de ${i.nombre}`}
+                    </li>
                   ))}
               </ul>
               {order.notes && <div className="cocina-card__notas">📝 {order.notes}</div>}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { collection, deleteDoc, doc, onSnapshot, updateDoc, addDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 
+import { bebidaIncluida } from '../lib/bebidaDeCombo'
 import { compararPlatos } from '../lib/ordenPlatos'
 import { CLOUDINARY } from '../negocio'
 
@@ -29,7 +30,7 @@ function formatColones(value) {
 }
 
 function emptyDraft() {
-  return { nombre: '', categoria: '', subcategoria: '', precio: '', descripcion: '', imagenUrl: '', disponible: true, receta: [] }
+  return { nombre: '', categoria: '', subcategoria: '', precio: '', descripcion: '', incluyeBebida: '', imagenUrl: '', disponible: true, receta: [] }
 }
 
 export default function MenuEditor({ isAdmin = false }) {
@@ -76,6 +77,7 @@ export default function MenuEditor({ isAdmin = false }) {
       subcategoria: item.subcategoria || '',
       precio: item.precio ?? '',
       descripcion: item.descripcion || '',
+      incluyeBebida: bebidaIncluida(item) || '',
       imagenUrl: item.imagenUrl || '',
       disponible: item.disponible !== false,
       receta: Array.isArray(item.receta) ? item.receta : [],
@@ -100,6 +102,7 @@ export default function MenuEditor({ isAdmin = false }) {
     subcategoria: draft.subcategoria.trim() || null,
     precio: Number(draft.precio) || 0,
     descripcion: draft.descripcion.trim() || null,
+    incluyeBebida: draft.incluyeBebida.trim() || null,
     imagenUrl: draft.imagenUrl.trim() || null,
     disponible: draft.disponible,
     // Solo se guardan las filas de receta que quedaron con producto e ingrediente elegidos.
@@ -364,6 +367,10 @@ function DishForm({ draft, setDraft, onCancel, onSave, saving, saveLabel, invent
       <label>
         Descripción (opcional)
         <textarea value={draft.descripcion} onChange={set('descripcion')} rows={2} />
+      </label>
+      <label>
+        Bebida incluida (solo combos: le sale a la pantalla de bebidas)
+        <input value={draft.incluyeBebida} onChange={set('incluyeBebida')} placeholder="Ej: Gaseosa 1.5 L" />
       </label>
 
       {PUEDE_SUBIR_FOTOS && (
