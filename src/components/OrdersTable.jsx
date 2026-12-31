@@ -488,9 +488,9 @@ export default function OrdersTable({ onConnectionChange, isAdmin }) {
       // Solo se descuenta inventario la primera vez que un pedido pasa a
       // "Entregado" — así evitamos restar dos veces si se toca el botón otra vez.
       const debeDescontar = newStatus === 'delivered' && order?.status !== 'delivered' && !order?.stockDescontado
-      // Cancelar libera la mesa. "Entregado" libera los cupos de llevar y express;
-      // una mesa del salón sigue ocupada hasta que se cobre.
-      const liberaCupo = newStatus === 'cancelled' || (newStatus === 'delivered' && order?.tipo !== 'salon')
+      // Cancelar libera la mesa. "Entregado" libera los cupos de llevar y express
+      // que ya tienen método de pago; lo demás sigue abierto hasta que se cobre.
+      const liberaCupo = newStatus === 'cancelled' || (newStatus === 'delivered' && order?.tipo !== 'salon' && !!order?.paymentMethod)
       let avisos = []
       if (debeDescontar) {
         avisos = await descontarInventario(order)
