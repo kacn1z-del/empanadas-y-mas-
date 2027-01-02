@@ -3,8 +3,8 @@
 // los datos en tiempo real de Firestore); solo deja pasar las peticiones
 // normalmente y cachea los archivos estáticos básicos para que el ícono
 // y el manifest carguen rápido incluso con mala señal.
-const CACHE = 'empanadas-v3'
-const ARCHIVOS_BASICOS = ['/', '/meseros/', '/manifest.json', '/icon-192.png', '/icon-512.png']
+const CACHE = 'empanadas-v4'
+const ARCHIVOS_BASICOS = ['/', '/meseros/', '/manifest.json', '/meseros.json', '/logo.png', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

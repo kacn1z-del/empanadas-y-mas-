@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { onAuthStateChanged, signOut } from 'firebase/auth'
+import { browserLocalPersistence, onAuthStateChanged, setPersistence, signOut } from 'firebase/auth'
 import { doc, onSnapshot } from 'firebase/firestore'
 import { auth, db } from '../firebase'
 
@@ -59,6 +59,13 @@ export function useAuth() {
     )
     return () => unsubStaff()
   }, [user])
+
+  // Las tablets de cocina y bebidas quedan con la sesión abierta aunque se cierre
+  // la app. El panel admin no: se cierra solo, porque ahí está la caja.
+  useEffect(() => {
+    if (role !== 'cocina' && role !== 'bebidas') return
+    setPersistence(auth, browserLocalPersistence).catch((err) => console.error('Sesión:', err))
+  }, [role])
 
   return {
     user,

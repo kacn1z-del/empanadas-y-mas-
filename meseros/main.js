@@ -6,6 +6,7 @@ import { auth, configurado, db, writeAndContinue } from '../src/firebase'
 import { actualizarPedido } from '../src/lib/actualizarPedido'
 import { compararPlatos } from '../src/lib/ordenPlatos'
 import { entrarConUsuario } from '../src/lib/entrar'
+import { activarApp } from '../src/lib/pwa'
 import { mensajeDeLogin } from '../src/lib/mensajeDeLogin'
 import { esCategoriaBebida, normalizarTexto as normalizeText } from '../src/lib/categoriasBebida'
 import { LOCAL, NOMBRE, NOMBRE_CORTO, PLANO, colorDeMesa, nombreDeMesa, tipoDeMesa } from '../src/negocio'
@@ -48,9 +49,7 @@ window.addEventListener('offline', updateOnlineBanner);
   if (esIOS) mostrar('<span>📲 Para instalar: tocá <strong>Compartir</strong> y después <strong>"Agregar a pantalla de inicio"</strong>.</span>');
 })();
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load', () => {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
-});
+activarApp();
 
 const fmt = (v) => `₡${Number(v ?? 0).toLocaleString('es-CR')}`;
 

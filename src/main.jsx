@@ -2,6 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import { configurado } from './firebase'
+import { activarApp } from './lib/pwa'
 import { NOMBRE } from './negocio'
 import './index.css'
 import './App.css'
@@ -23,7 +24,4 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>{configurado ? <App /> : <FaltaFirebase />}</React.StrictMode>
 )
 
-// Necesario para poder instalar la página como app.
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register('/sw.js').catch((err) => console.error('Service worker:', err))
-}
+activarApp()
