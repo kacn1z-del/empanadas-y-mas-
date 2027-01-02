@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, updateDoc } from 'firebase/firestore'
 import { auth, db } from '../firebase'
-import { ROLES as ROL_LABELS } from '../negocio'
+import { ROLES as ROL_LABELS, usuarioDeStaff } from '../negocio'
 
 const ROL_BADGE_TONE = {
   admin: 'badge--green',
@@ -174,8 +174,8 @@ export default function StaffPanel() {
           <tbody>
             {staff.map((s) => (
               <tr key={s.id}>
-                <td data-label="Nombre">{s.nombre}</td>
-                <td data-label="Usuario" className="mono">{s.email}</td>
+                <td data-label="Nombre">{s.nombre || 'Sin nombre'}</td>
+                <td data-label="Usuario" className="mono">{usuarioDeStaff(s.email) || '—'}</td>
                 <td data-label="Rol">
                   <span className={`badge ${ROL_BADGE_TONE[s.rol] || 'badge--gray'}`}>
                     {ROL_LABELS[s.rol] || s.rol}

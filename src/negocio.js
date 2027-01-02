@@ -13,6 +13,11 @@ export function correoDeStaff(usuario) {
   return limpio.includes('@') ? limpio : `${limpio}@${DOMINIO_STAFF}`
 }
 
+// Lo que la persona escribe para entrar: sin el dominio interno.
+export function usuarioDeStaff(correo) {
+  return (correo || '').replace(`@${DOMINIO_STAFF}`, '')
+}
+
 export const ROLES = {
   admin: 'Administrador',
   invitado: 'Invitado',

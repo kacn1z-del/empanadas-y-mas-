@@ -608,7 +608,6 @@ export default function OrdersTable({ onConnectionChange, isAdmin }) {
           {order.mesero && <div className="order-sub mono">Mesero: {order.mesero}</div>}
         </td>
         <td data-label="Mesa">{order.mesa ? order.mesa : '—'}</td>
-        <td data-label="Restaurante">{order.restaurantName || order.restaurantId || '—'}</td>
         <td className="order-items" data-label="Pedido">{itemsSummary(order)}</td>
         <td data-label="Estado">
           <span className={`badge badge--${status.tone}`}>{status.label}</span>
@@ -773,7 +772,6 @@ export default function OrdersTable({ onConnectionChange, isAdmin }) {
                                   <col className="col-cliente" />
                                   <col className="col-pagos" />
                                   <col className="col-mesa" />
-                                  <col className="col-restaurante" />
                                   <col className="col-pedido" />
                                   <col className="col-estado" />
                                   <col className="col-canal" />
@@ -786,7 +784,6 @@ export default function OrdersTable({ onConnectionChange, isAdmin }) {
                                     <th>Cliente</th>
                                     <th>Pagos</th>
                                     <th>Mesa</th>
-                                    <th>Restaurante</th>
                                     <th>Pedido</th>
                                     <th>Estado</th>
                                     <th>Canal</th>

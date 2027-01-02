@@ -2191,3 +2191,48 @@
   text-transform: uppercase;
   color: var(--red-500);
 }
+
+/* Un texto largo sin espacios (un correo) baja de línea en vez de montarse. */
+.orders-table td.mono {
+  overflow-wrap: anywhere;
+}
+.orders-table select {
+  max-width: 100%;
+}
+/* La tabla de pedidos: si la pantalla es angosta se desliza hacia los lados, pero
+   la columna de acciones (Cobrar, Imprimir…) queda siempre a la vista. */
+@media (min-width: 641px) {
+  .cash-history__detail .orders-table {
+    min-width: 960px;
+  }
+  .orders-table col.col-cliente { width: 13%; }
+  .orders-table col.col-pagos { width: 12%; }
+  .orders-table col.col-mesa { width: 7%; }
+  .orders-table col.col-pedido { width: 18%; }
+  .orders-table col.col-estado { width: 11%; }
+  .orders-table col.col-canal { width: 10%; }
+  .orders-table col.col-hora { width: 9%; }
+  .orders-table col.col-contacto { width: 9%; }
+  .orders-table col.col-acciones { width: 11%; }
+  .cash-history__detail .orders-table th:last-child,
+  .cash-history__detail .orders-table td[data-label='Acciones'] {
+    position: sticky;
+    right: 0;
+    background: var(--paper);
+  }
+  .orders-table .badge,
+  .orders-table .wa-button {
+    white-space: normal;
+    text-align: center;
+  }
+  .orders-table .badge {
+    padding: 4px 8px;
+  }
+  .orders-table .wa-button {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .orders-table .btn-secondary {
+    padding: 9px 12px;
+  }
+}
